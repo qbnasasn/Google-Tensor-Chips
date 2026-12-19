@@ -27,6 +27,22 @@ Models and NPU programs: Hugging Face collection **"Tensor_G6 NPU models"** (use
 \* the CPU throttles after 1–2 minutes flat out; a cool CPU burst decodes faster than the NPU (tg32 35.1 t/s), so short
 generation still favors the CPU — the NPU wins prompts, long runs, CPU load and energy.
 
+**LFM2.5-8B-A1B one-call engine** (2026-12, standalone C engine + OpenAI server, `models/lfm2_onecall` in the runtime repo;
+programs in the Hugging Face repo `LFM2.5-8B-A1B-Tensor_G6`, folder `onecall/`): the whole token runs as one chain of 47 NPU
+calls with no CPU work between them, prompts are prefilled in batches, and context past 4,096 tokens is attention segments
+merged on the NPU, up to 131,072 tokens. Same GGUF as the llama.cpp path, both run as root here:
+
+| | one-call engine | llama.cpp + NPU backend |
+|---|---|---|
+| decode, short context | **30.8–33.6 t/s** | 11.5–11.6 t/s |
+| 897-token prompt | **739 t/s** | 268 t/s |
+| first 33.9k-token prompt | **88.9 s** | 232 s |
+| decode at 34k / 66k / 104k tokens of context | **21.8 / 17.3 / 13.8 t/s** | 7–9 / 6.2 / 4.3 t/s |
+
+That closes most of the gap to a cool CPU decode burst (35.1 t/s) without the CPU's throttling. Attention matches float
+attention to cosine ≥ 0.99986 out to 122k tokens; scores on a 22-prompt behaviour suite and on agent tool-call tests are the
+same as the llama.cpp path's.
+
 **Any GGUF through int4 tiles** (one NPU call per matmul; packed on the phone, no compiler per model), Llama-3.2-3B vs stock CPU
 Q4_0, 822-token prompt + 1,536 generated tokens, alternating runs, energy from the phone's power-rail counters:
 

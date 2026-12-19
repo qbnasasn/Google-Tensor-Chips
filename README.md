@@ -64,7 +64,8 @@ Not the maintainer's measurements and not reproduced by them; methods and caveat
   a sustained 4,000-token stream takes 360 s vs 899 s (the CPU throttles, BIG cores 91 °C vs ≤ 40 °C). A short cool decode burst
   is still faster on the CPU (22.7 vs 12.9 tok/s). → [`g4-pixel/LLM_ON_NPU.md`](g4-pixel/LLM_ON_NPU.md)
 - **Tensor G6 (Pixel 11 Pro XL):** LFM2.5 through llama.cpp with **no root, SELinux enforcing**: 211 vs 37–84 prompt tok/s, and
-  at a 4,136-token prompt 13.7 vs 0.6 generation tok/s (CPU throttled); Llama-3.2-3B 9.7–12.1 vs 6.7–7.3 tok/s average generation
+  at a 4,136-token prompt 13.7 vs 0.6 generation tok/s (CPU throttled); a standalone one-call engine (root) decodes LFM2.5 at
+  30.8–33.6 tok/s (whole token = one chain of 47 NPU calls) with up to 131k tokens of context; Llama-3.2-3B 9.7–12.1 vs 6.7–7.3 tok/s average generation
   at 0.54–0.59 vs 0.78–0.89 J per token; Bonsai-27B (1-bit) end to end at 4.88 tok/s; Stable Diffusion 1.5 at ~3.8 s per image.
   → [`g6-pixel11/`](g6-pixel11/)
 
