@@ -28,7 +28,7 @@ on it** — the parts the top-level README calls a dead end for anything but vis
 >   recipe, the rank-2 FC surgery and the scripts). LFM2.5-8B-A1B with int4 experts is coherent through a raw runtime (below).
 >   EmbeddingGemma-300M on the G4 NPU: cosine 0.9946 vs the CPU reference.
 > - **A whole genai model compiled on the phone, no PC and no beta SDK: compiles and dispatches; coherence not verified yet.**
->   A patched LiteRT-LM CLI with the JIT compiler plugin compiled Gemma3-1B in layer islands behind two NPU dispatch custom ops
+>   A custom LiteRT-LM CLI built for Termux on the G4, with the JIT compiler plugin, compiled Gemma3-1B in layer islands behind two NPU dispatch custom ops
 >   (op 0 prefill, op 1 decode); the programs were captured from the compile cache as DGC0s and wrapped back into a
 >   `.litertlm`, which loaded and ran on the NPU. Its output was word salad, later traced to a wrong Gemma3 export rather than
 >   the compile or dispatch path. It has not been re-run with a known-good export.
