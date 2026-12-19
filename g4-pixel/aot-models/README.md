@@ -13,11 +13,11 @@ ternary**, AOT-compiled to DGC0 and dispatched via `VII_COMMAND`. NNAPI can't ev
 below int8 (it's an API-level operand-type limit); this path compiles sub-byte **straight to
 silicon**, no int8 ceiling.
 
-> **Honest scope:** this folder and the collection below are about the **compile + dispatch
-> capability** — getting sub-byte graphs onto the NPU and running. Output *quality* at aggressive
-> sub-byte quant (e.g. a 4B model at 2 bits/param) is a separate, ongoing problem; some of these
-> artifacts compile and dispatch cleanly but don't yet generate coherent text. We keep the "it
-> compiles and runs on the NPU" claim strictly separate from the "it's a good model" claim.
+> **Scope:** this folder and the collection below are about the **compile + dispatch capability** — getting sub-byte graphs
+> onto the NPU and running. Output quality is a separate claim, per model: int4 is coherent on the G4 NPU (Gemma3-1B int4 +
+> Hadamard, verified; see [`../README_DEMO.md`](../README_DEMO.md)); int2 / ternary (the Bonsai DGC0s) is not coherent yet; the
+> Gemma3 layer-island DGC0s compiled on the phone dispatch on the NPU, but were built from a wrong export and have not been
+> re-run with a good one.
 
 ## The collection — toy models of every op × quant
 

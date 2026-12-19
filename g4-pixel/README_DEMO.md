@@ -16,22 +16,30 @@ Where [`../g2-pixel7/`](../g2-pixel7/) and [`../g3-pixel8/`](../g3-pixel8/) reve
 NPU directly, compiling custom graphs to it ahead-of-time, and dispatching sub-byte-quantized graphs
 on it** — the parts the top-level README calls a dead end for anything but vision.
 
-> ## ⚠️ Read this first — scope & what is NOT claimed
-> This folder is about getting graphs to **compile and dispatch on the NPU**: the compiler path, the
-> VII ioctl/dispatch mechanism, sub-byte weight packing, and the compile-cache that beats the ~60s
-> wall. **It is NOT a claim of coherent model output.**
+> ## ⚠️ Read this first — what is and isn't claimed
+> This folder is about getting graphs to **compile and dispatch on the NPU**: the compiler path, the VII ioctl/dispatch
+> mechanism, sub-byte weight packing, and the compile cache that beats the ~60 s wall. "Compiles + dispatches on the NPU" and
+> "generates coherent text" are separate claims. Status of each (corrected 2026-12; an earlier version of this note said
+> coherence was unsolved across the board, which over-generalized one experiment):
 >
-> **Coherent generation at aggressive sub-byte quant (int4/int2/ternary) is UNSOLVED.** Several of
-> the artifacts here compile cleanly and run on the NPU but produce **incoherent / garbage text.**
-> "Compiles + dispatches on the NPU" and "generates coherent text" are two completely separate
-> claims — **only the first is made here.** Don't read any benchmark, DGC0, or compile result in this
-> repo as a working, coherent on-device LLM. It isn't one yet.
+> - **int4 on the G4 NPU: coherent.** Gemma3-1B-it with int4 + Hadamard rotation, AOT-compiled with Google's Tensor SDK (beta),
+>   is verified on a Pixel 9 Pro XL, and the same program on a Pixel 8 Pro (G3) by a third party
+>   ([litert-community/Gemma3-1B-IT-Tensor-NPU](https://huggingface.co/litert-community/Gemma3-1B-IT-Tensor-NPU), with the
+>   recipe, the rank-2 FC surgery and the scripts). LFM2.5-8B-A1B with int4 experts is coherent through a raw runtime (below).
+>   EmbeddingGemma-300M on the G4 NPU: cosine 0.9946 vs the CPU reference.
+> - **A whole genai model compiled on the phone, no PC and no beta SDK: compiles and dispatches; coherence not verified yet.**
+>   A patched LiteRT-LM CLI with the JIT compiler plugin compiled Gemma3-1B in layer islands behind two NPU dispatch custom ops
+>   (op 0 prefill, op 1 decode); the programs were captured from the compile cache as DGC0s and wrapped back into a
+>   `.litertlm`, which loaded and ran on the NPU. Its output was word salad, later traced to a wrong Gemma3 export rather than
+>   the compile or dispatch path. It has not been re-run with a known-good export.
+> - **int2 / ternary** (the Bonsai DGC0s, `ternary-packer/` output): compiles and dispatches; not coherent yet.
+> - The on-device compiler driver (`ccf-compiler/`) emits unpacked (no sub-byte packing), single-subgraph programs;
+>   multi-subgraph models came from the island + dispatch-op chain above.
 
 > ## Update 2026-12 (contributor): a coherent LLM now runs on the G4 NPU
 > LFM2.5-8B-A1B runs with every weight matmul and attention on the G4 NPU and generates coherent text (output cosine vs the CPU
 > path ≥ 0.998; KL divergence below stock CPU Q4_0), with int4 weights, through a raw runtime that uses no vendor libraries — see
-> [`LLM_ON_NPU.md`](LLM_ON_NPU.md). The caveat above still describes the October artifacts in this folder (the int2/ternary packer
-> output and the AOT examples): those remain compile + dispatch demos.
+> [`LLM_ON_NPU.md`](LLM_ON_NPU.md).
 
 ## What's here
 
