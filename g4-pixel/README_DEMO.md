@@ -27,10 +27,17 @@ on it** — the parts the top-level README calls a dead end for anything but vis
 > claims — **only the first is made here.** Don't read any benchmark, DGC0, or compile result in this
 > repo as a working, coherent on-device LLM. It isn't one yet.
 
+> ## Update 2026-12 (contributor): a coherent LLM now runs on the G4 NPU
+> LFM2.5-8B-A1B runs with every weight matmul and attention on the G4 NPU and generates coherent text (output cosine vs the CPU
+> path ≥ 0.998; KL divergence below stock CPU Q4_0), with int4 weights, through a raw runtime that uses no vendor libraries — see
+> [`LLM_ON_NPU.md`](LLM_ON_NPU.md). The caveat above still describes the October artifacts in this folder (the int2/ternary packer
+> output and the AOT examples): those remain compile + dispatch demos.
+
 ## What's here
 
 | Path | What it is |
 |------|-----------|
+| [`LLM_ON_NPU.md`](LLM_ON_NPU.md) | **2026-12:** LFM2.5-8B-A1B fully on the G4 NPU — coherent, 97.5 tok/s prompts, 2.5× the CPU over a sustained 4,000-token run; raw runtime, no vendor libraries |
 | [`VII_AND_IOCTL.md`](VII_AND_IOCTL.md) | The raw DarWINN work-submit ioctl ("VII"), the `0xED` command set decoded — and where it actually fires |
 | [`DOORS.md`](DOORS.md) | Every way into the G4 NPU: NNAPI `google-edgetpu`, the Tachyon HAL, raw VII ioctl, Frida-into-Camera |
 | [`NNAPI_60S_WALL.md`](NNAPI_60S_WALL.md) | Beating the ~60s on-device compile deadline by warming the compile cache (99s → 4.8s) |

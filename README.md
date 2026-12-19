@@ -33,6 +33,7 @@ others doing on-device vision or NPU research might find it useful — so I'm re
 | [`g2-pixel7/`](g2-pixel7/) | Tensor G2 (Pixel 7, Janeiro) NPU access — full SDK, standalone C++ runner, custom model execution, bidirectional proof. The original reverse-engineering work. | Yes |
 | [`g3-pixel8/`](g3-pixel8/) | Tensor G3 (Pixel 8, Rio) NPU access — bidirectional proof ported to G3's different (handle-based) Buffer API, plus the re-measured FFN bandwidth verdict. | Yes |
 | [`g4-pixel/`](g4-pixel/) | Tensor G4 (Pixel 9 Pro XL, komodo) NPU access — on-device AOT compile to DGC0, raw VII ioctl dispatch, sub-byte weight packing, the ~60 s compile-wall workaround. Community-contributed; not verified by the maintainer. | Yes |
+| [`g6-pixel11/`](g6-pixel11/) | Tensor G6 (Pixel 11 Pro XL, santafe) — whole models on the NPU from C: LFM2.5 / Llama / Bonsai-27B LLMs through llama.cpp, Stable Diffusion and Qwen-Image image generation. Community-contributed; not verified by the maintainer. | No for the Tachyon path (SELinux enforcing); root for the direct one |
 
 If you just want a local LLM running on your phone, start with `on-device-llm/` — it's the
 useful, no-root part. The `g2-pixel7/`/`g3-pixel8/`/`g4-pixel/` folders are for people curious about *why*
@@ -53,6 +54,23 @@ API. See [`g3-pixel8/README_DEMO.md`](g3-pixel8/README_DEMO.md) for what that ch
 - **It's a compute accelerator, not a memory one.** Great for vision/CNN (weights fit the on-chip
   SRAM). No help for LLM decode (bandwidth-bound, shares the LPDDR5 bus with the CPU) — measured
   on G2 and G3; nothing in the G4 work changes that. LLMs belong on the CPU.
+
+## Update 2026-12 (contributor: [Thr45hx](https://github.com/Thr45hx)) — LLMs on the NPU, Tensor G4 and G6
+
+Not the maintainer's measurements and not reproduced by them; methods and caveats are in the linked pages.
+
+- **Tensor G4 (Pixel 9 Pro XL):** LFM2.5-8B-A1B (8B MoE) runs with every matmul and attention on the NPU and is coherent
+  (output cos ≥ 0.998 vs the CPU path), through a raw runtime with no vendor libraries. Prompts 97.5 vs 80 tok/s for CPU Q4_0;
+  a sustained 4,000-token stream takes 360 s vs 899 s (the CPU throttles, BIG cores 91 °C vs ≤ 40 °C). A short cool decode burst
+  is still faster on the CPU (22.7 vs 12.9 tok/s). → [`g4-pixel/LLM_ON_NPU.md`](g4-pixel/LLM_ON_NPU.md)
+- **Tensor G6 (Pixel 11 Pro XL):** LFM2.5 through llama.cpp with **no root, SELinux enforcing**: 211 vs 37–84 prompt tok/s, and
+  at a 4,136-token prompt 13.7 vs 0.6 generation tok/s (CPU throttled); Llama-3.2-3B 9.7–12.1 vs 6.7–7.3 tok/s average generation
+  at 0.54–0.59 vs 0.78–0.89 J per token; Bonsai-27B (1-bit) end to end at 4.88 tok/s; Stable Diffusion 1.5 at ~3.8 s per image.
+  → [`g6-pixel11/`](g6-pixel11/)
+
+The bandwidth result above (one FFN block, G2/G3: NPU ≈ CPU) still describes a single cool block; with int4 weights, whole-model
+dispatch and the CPU's thermal throttling in the picture, the G4 and G6 NPUs come out ahead on prompts, long generations and
+energy, while short cool decode bursts can still favor the CPU.
 
 ## Environment
 
