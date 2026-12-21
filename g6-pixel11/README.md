@@ -11,6 +11,19 @@ to the NPU through the userspace library that ships on the device (`libedgetpu_u
 second transport through Google's Tachyon compute service that needs **no root, no allowlist, SELinux enforcing**.
 Models and NPU programs: Hugging Face collection **"Tensor_G6 NPU models"** (user `xThr45hx`).
 
+## What's here
+
+| page | what |
+|---|---|
+| [`ACCESS.md`](ACCESS.md) | every way into the G6 NPU and who may use it under SELinux enforcing: the direct path, Tachyon, LiteRT, NNAPI; the SELinux policy; the EdgeTPU allowlist (format, who can write it, what adb cannot do); camera / NNAPI coexistence |
+| [`TACHYON.md`](TACHYON.md) | running our own programs through Google's Tachyon service: no root, no allowlist; the container format, per-call cost, gotchas |
+| [`ON_DEVICE_JIT.md`](ON_DEVICE_JIT.md) | on-device compilation works on the G6: the stock LiteRT JIT under enforcing (A/B logs) and a whole Gemma3-1B with every prefill / decode node on the NPU |
+| [`PROGRAM_FORMAT.md`](PROGRAM_FORMAT.md) | DGC0 v7: descriptor + DIVE control image + weights + instruction stream; sub-byte programs |
+| [`POWER_AND_CLOCKS.md`](POWER_AND_CLOCKS.md) | memory power state and wake lock, power state → clock, the 16 clock steps, proving it ran (`tpu_usage`), energy without root, benchmark hygiene |
+| [`NUMERICS_AND_ERRORS.md`](NUMERICS_AND_ERRORS.md) | "error code N" = absl status codes; fp16 flush-to-zero / overflow / mask / cache write-back traps |
+| [`ccf-compiler/`](ccf-compiler/) | `.tflite` → DGC0 with the phone's own compiler, no root, no patching |
+| [`tools/`](tools/) | allowlist entry generator, `tpu_usage` validator, SELinux policy query |
+
 ## LLMs
 **LFM2.5-8B-A1B through llama.cpp, every weight matmul on the NPU** (MoE experts fused, head included; attention on the NPU from
 1,024 cached tokens). Needle-in-a-haystack, inference server **without root, SELinux enforcing**, vs stock CPU llama.cpp (Q4_0):
