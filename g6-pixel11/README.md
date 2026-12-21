@@ -67,6 +67,12 @@ identical greedy text), 4.88 tok/s decode.
   Q4_0 encoder matched the float one.
 - Runners: `apps/imggen` in the runtime repo.
 
+## Compile on the phone
+[`ccf-compiler/`](ccf-compiler/): a driver for the compiler that ships on the phone (`libedgetpu_tflite_compiler.so`) that needs
+**no root and no patching** (it only calls the library's exported functions and redirects its cache directory). f32 / int8
+programs run; sub-byte programs from this compiler did not run on the G6 NPU yet. How the G6 differs from the G3 / G4 (program
+format, transports, the EdgeTPU allowlist): [`../g4-pixel/PORTING_TENSOR_GENS.md`](../g4-pixel/PORTING_TENSOR_GENS.md).
+
 ## What this adds to the picture
 The G2/G3 measurements in this repository (NPU ≈ CPU for one FFN block, bandwidth-bound) hold for that setup. On the G6 the NPU
 streams int4 weights fast enough, and avoids the CPU's thermal throttling, so prompt processing was 1.6–5.6× faster in the tests above, long generations

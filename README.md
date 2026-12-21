@@ -68,6 +68,9 @@ Not the maintainer's measurements and not reproduced by them; methods and caveat
   30.8–33.6 tok/s (whole token = one chain of 47 NPU calls) with up to 131k tokens of context; Llama-3.2-3B 9.7–12.1 vs 6.7–7.3 tok/s average generation
   at 0.54–0.59 vs 0.78–0.89 J per token; Bonsai-27B (1-bit) end to end at 4.88 tok/s; Stable Diffusion 1.5 at ~3.8 s per image.
   → [`g6-pixel11/`](g6-pixel11/)
+- **Porting across generations (G3 → G6):** what stays the same between chips (vendor API, container), what changes (program
+  format, compile targets, transports, the G6 allowlist) and an on-device G6 compile without root or patching
+  → [`g4-pixel/PORTING_TENSOR_GENS.md`](g4-pixel/PORTING_TENSOR_GENS.md), [`g6-pixel11/ccf-compiler/`](g6-pixel11/ccf-compiler/)
 
 The bandwidth result above (one FFN block, G2/G3: NPU ≈ CPU) still describes a single cool block; with int4 weights, whole-model
 dispatch and the CPU's thermal throttling in the picture, the G4 and G6 NPUs come out ahead on prompts, long generations and

@@ -31,8 +31,12 @@ on it** — the parts the top-level README calls a dead end for anything but vis
 >   A custom LiteRT-LM CLI built for Termux on the G4, with the JIT compiler plugin, compiled Gemma3-1B in layer islands behind two NPU dispatch custom ops
 >   (op 0 prefill, op 1 decode); the programs were captured from the compile cache as DGC0s and wrapped back into a
 >   `.litertlm`, which loaded and ran on the NPU. Its output was word salad, later traced to a wrong Gemma3 export rather than
->   the compile or dispatch path. It has not been re-run with a known-good export.
-> - **int2 / ternary** (the Bonsai DGC0s, `ternary-packer/` output): compiles and dispatches; not coherent yet.
+>   the compile or dispatch path. It has not been re-run on the G4 with a known-good export, and those island DGC0s were removed
+>   from the Hugging Face repo (2026-12-21). On the **Tensor G6** the same kind of on-device compile, from a correct export with
+>   Google's stock JIT compiler plugin, ran coherently with prefill 228/228 and decode 219/219 graph nodes on the NPU, as the shell
+>   user without root (2026-12-19/21) — see [`PORTING_TENSOR_GENS.md`](PORTING_TENSOR_GENS.md).
+> - **int2 / ternary** (`ternary-packer/` output): compiles and dispatches; not coherent yet (the Bonsai int2 DGC0s were removed
+>   from the Hugging Face repo on 2026-12-21).
 > - The on-device compiler driver (`ccf-compiler/`) emits unpacked (no sub-byte packing), single-subgraph programs;
 >   multi-subgraph models came from the island + dispatch-op chain above.
 
@@ -46,6 +50,7 @@ on it** — the parts the top-level README calls a dead end for anything but vis
 | Path | What it is |
 |------|-----------|
 | [`LLM_ON_NPU.md`](LLM_ON_NPU.md) | **2026-12:** LFM2.5-8B-A1B fully on the G4 NPU — coherent, 97.5 tok/s prompts, 2.5× the CPU over a sustained 4,000-token run; raw runtime, no vendor libraries |
+| [`PORTING_TENSOR_GENS.md`](PORTING_TENSOR_GENS.md) | **2026-12:** porting the compile + dispatch path across G3 → G4 → G5 → G6: what stays the same, what changes per chip, which tool covers which step |
 | [`VII_AND_IOCTL.md`](VII_AND_IOCTL.md) | The raw DarWINN work-submit ioctl ("VII"), the `0xED` command set decoded — and where it actually fires |
 | [`DOORS.md`](DOORS.md) | Every way into the G4 NPU: NNAPI `google-edgetpu`, the Tachyon HAL, raw VII ioctl, Frida-into-Camera |
 | [`NNAPI_60S_WALL.md`](NNAPI_60S_WALL.md) | Beating the ~60s on-device compile deadline by warming the compile cache (99s → 4.8s) |
