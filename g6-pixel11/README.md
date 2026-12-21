@@ -21,7 +21,8 @@ Models and NPU programs: Hugging Face collection **"Tensor_G6 NPU models"** (use
 | [`PROGRAM_FORMAT.md`](PROGRAM_FORMAT.md) | DGC0 v7: descriptor + DIVE control image + weights + instruction stream; sub-byte programs |
 | [`POWER_AND_CLOCKS.md`](POWER_AND_CLOCKS.md) | memory power state and wake lock, power state → clock, the 16 clock steps, proving it ran (`tpu_usage`), energy without root, benchmark hygiene |
 | [`NUMERICS_AND_ERRORS.md`](NUMERICS_AND_ERRORS.md) | "error code N" = absl status codes; fp16 flush-to-zero / overflow / mask / cache write-back traps |
-| [`ccf-compiler/`](ccf-compiler/) | `.tflite` → DGC0 with the phone's own compiler, no root, no patching |
+| [`IOCTL_TABLE.md`](IOCTL_TABLE.md) | the `/dev/edgetpu-soc` ioctls the vendor library really sends on the G6 (live capture + static scan) |
+| [`ccf-compiler/`](ccf-compiler/) | `.tflite` → DGC0 with the phone's own compiler, no root, no patching; [`V2_STACK.md`](ccf-compiler/V2_STACK.md): packed int4 / int2 and 4096-wide attention from the same compiler (write-up) |
 | [`tools/`](tools/) | allowlist entry generator, `tpu_usage` validator, SELinux policy query |
 
 ## LLMs
@@ -83,7 +84,7 @@ identical greedy text), 4.88 tok/s decode.
 ## Compile on the phone
 [`ccf-compiler/`](ccf-compiler/): a driver for the compiler that ships on the phone (`libedgetpu_tflite_compiler.so`) that needs
 **no root and no patching** (it only calls the library's exported functions and redirects its cache directory). f32 / int8
-programs run; sub-byte programs from this compiler did not run on the G6 NPU yet. How the G6 differs from the G3 / G4 (program
+programs run; for packed int4 / int2 the compiler has to be switched to its `V_2_0` stack ([`ccf-compiler/V2_STACK.md`](ccf-compiler/V2_STACK.md)). How the G6 differs from the G3 / G4 (program
 format, transports, the EdgeTPU allowlist): [`../g4-pixel/PORTING_TENSOR_GENS.md`](../g4-pixel/PORTING_TENSOR_GENS.md).
 
 ## What this adds to the picture

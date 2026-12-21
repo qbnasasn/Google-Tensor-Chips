@@ -12,7 +12,7 @@
 | **LiteRT dispatch** (`libLiteRtDispatch_GoogleTensor.so`) | an AOT- or JIT-compiled `.tflite` | Tachyon, through the SouthBound `thr*` API of `libedgetpu_litert.so` | same as Tachyon |
 | **LiteRT on-device JIT** (Google Tensor compiler plugin) | a plain `.tflite` | compile via `edgetpu_app_service` → `edgetpu_vendor_service`, then dispatch | **apps on the allowlist only** (others get error code 16); the shell uid compiled and ran a whole model with SELinux permissive (enforcing not tested yet) ([`ON_DEVICE_JIT.md`](ON_DEVICE_JIT.md)) |
 | **NNAPI** `google-edgetpu` | a `.tflite` through NNAPI | vendor NNAPI HAL | any app; kept working alongside the direct path in our tests (below) |
-| **Raw `/dev/edgetpu-soc` ioctls** | your own descriptors | kernel driver (`0xED` ioctl family, as on G4) | root only. Our G6 runtime does **not** use this door (the G4 runtime does, see [`../g4-pixel/`](../g4-pixel/)); not solved yet on G6 |
+| **Raw `/dev/edgetpu-soc` ioctls** | your own descriptors | kernel driver (`0xED` ioctl family, as on G4) | root only. The confirmed G6 ioctl set is in [`IOCTL_TABLE.md`](IOCTL_TABLE.md); our G6 runtime does **not** drive it directly (the G4 runtime does, see [`../g4-pixel/`](../g4-pixel/)); a raw G6 path is not solved yet |
 
 The direct path is the fastest per call (~0.2 ms software round trip with the power settings in
 [`POWER_AND_CLOCKS.md`](POWER_AND_CLOCKS.md)); Tachyon adds ~0.5–0.9 ms per call. Both are implemented in `libnpu_g6`

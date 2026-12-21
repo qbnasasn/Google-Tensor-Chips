@@ -39,8 +39,9 @@ LD_LIBRARY_PATH=/vendor/lib64:/system/lib64 ./ccf_compile_nr model.tflite model.
 
 ## What it does not do (yet)
 
-- **Sub-byte weights:** int4 / int2 programs from this compiler compile, but did not run on the G6 NPU in our tests (firmware
-  error 10). f32 and int8 programs run. The packed int4 / int2 programs we run on the G6 come from Google's Tensor SDK (beta).
+- **Sub-byte weights:** with the compiler's default stack, int4 / int2 programs compile but did not run on the G6 NPU in our
+  November tests (firmware error 10). f32 and int8 programs run. Forcing the compiler's newer `V_2_0` stack in memory makes packed
+  int4 / int2 programs that run: see [`V2_STACK.md`](V2_STACK.md) (write-up only; this driver does not do it).
 - **Running the program:** this only compiles. To run a DGC0 see the runtime linked from [`../README.md`](../README.md)
   (`split_dgc0.py` turns a compiled program into the pieces the G6 loader takes).
 

@@ -32,9 +32,11 @@ single-precision float and 512-bit vectors and traps on double precision.
 
 - The layout is per MXU generation, so weight packers are per target. On G6 the DIVE side does not touch the weights; they
   stream to the MXU. Our packers write `p1` byte-identically to the compiler's own layout (runtime repo, `core/`).
-- **Sub-byte:** the SDK's packed int4 / int2 programs carry 16 per-tile records and run. int4 / int2 programs from the
-  phone's own compiler carry none of those records and fail on the NPU with firmware error 10 (`ABORTED`); they are packed
-  fixed-width (a 95 %-constant weight matrix gives the same size as a random one). Making them run is not solved yet.
+- **Sub-byte:** the SDK's packed int4 / int2 programs carry 16 per-tile records and run. With its default stack the phone's own
+  compiler emits int4 / int2 programs with none of those records; they are packed fixed-width (a 95 %-constant weight matrix gives
+  the same size as a random one) and failed on the NPU with firmware error 10 (`ABORTED`) in our November tests. Forced onto its
+  `V_2_0` stack, the same compiler emits the 16 records and the programs run (cos 0.99999998):
+  [`ccf-compiler/V2_STACK.md`](ccf-compiler/V2_STACK.md).
 - Weights can be compressed: the Bonsai-27B programs hold 1-bit weights with Huffman-compressed parameters (~1.17 bits per
   weight including fp16 scales), output bit-identical to the uncompressed program.
 

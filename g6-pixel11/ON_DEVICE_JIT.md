@@ -54,8 +54,10 @@ after its first idle exit ("Failed to connect to the EdgeTPU vendor service"); `
 ## 2. Calling the on-device compiler directly [measured]
 
 [`ccf-compiler/`](ccf-compiler/) calls the compiler library (`libedgetpu_tflite_compiler.so`) itself: no root, no service, no
-allowlist, no patching. f32 and int8 programs run on the G6 NPU; int4 / int2 programs from this compiler did not (firmware error
-10, `ABORTED`). Under enforcing an app must load its own copy of the library (`vendor_file` is not readable for apps or shell).
+allowlist, no patching. f32 and int8 programs run on the G6 NPU; with the default stack its int4 / int2 programs did not (firmware
+error 10, `ABORTED`). Switching the compiler to its newer `V_2_0` stack in memory gives packed int4 / int2 programs and a 4096-wide
+attention block that run: [`ccf-compiler/V2_STACK.md`](ccf-compiler/V2_STACK.md). Under enforcing an app must load its own copy of
+the library (`vendor_file` is not readable for apps or shell).
 
 How LiteRT finds the plugin, the dispatch library and the compile cache, and how to serve precompiled programs to unchanged apps:
 `docs/LITERT_JIT.md` in https://github.com/xThr45hx-npu/pixel-tensor-npu.

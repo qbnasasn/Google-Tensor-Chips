@@ -52,7 +52,7 @@ on your own device or in your device's factory image, and get the SDK from Googl
 
 | route | where it runs | G4 | G6 |
 |---|---|---|---|
-| **On-device compiler** (`libedgetpu_tflite_compiler.so`, called directly) | the phone | [`ccf-compiler/`](ccf-compiler/): drivers patch one exact build in memory (see its target-build table) | [`../g6-pixel11/ccf-compiler/`](../g6-pixel11/ccf-compiler/): no patching, no root. f32 / int8 programs run; its int4 / int2 programs did not run on the G6 NPU in our tests (firmware error 10) |
+| **On-device compiler** (`libedgetpu_tflite_compiler.so`, called directly) | the phone | [`ccf-compiler/`](ccf-compiler/): drivers patch one exact build in memory (see its target-build table) | [`../g6-pixel11/ccf-compiler/`](../g6-pixel11/ccf-compiler/): no patching, no root. f32 / int8 programs run; with the default stack its int4 / int2 programs did not (firmware error 10). In-memory switch to the `V_2_0` stack: packed int4 / int2 and 4096-wide attention that run ([`V2_STACK.md`](../g6-pixel11/ccf-compiler/V2_STACK.md)) |
 | **On-device JIT through LiteRT** (Google's Tensor compiler plugin → vendor compile service) | the phone, inside an app | a whole Gemma3-1B compiled and dispatched in layer islands; coherence not verified (that test used a wrong export) | works under SELinux enforcing for apps on the EdgeTPU allowlist (others get error code 16, absl `UNAUTHENTICATED`). A whole Gemma3-1B from a correct export: prefill 228/228 and decode 219/219 graph nodes on the NPU, coherent, run as the shell user without root (2026-12-19/21) |
 | **Google's Tensor SDK (beta), AOT** (`ai_edge_litert.aot`) | an x86 host | int4 + Hadamard Gemma3-1B, coherent | packed int4 and int2 programs that run on the NPU |
 
@@ -105,7 +105,7 @@ Check the enum meanings on each generation before reusing values.
 - **G4:** int4 is coherent (Gemma3-1B int4 + Hadamard; LFM2.5-8B-A1B with int4 experts, every matmul and attention on the NPU, see
   [`LLM_ON_NPU.md`](LLM_ON_NPU.md)). int2 / ternary compiles and dispatches; not coherent yet.
 - **G6:** int8, packed int4 and packed int2 (from the SDK) run; Bonsai-27B runs end to end at ~1.17 bits per weight with its own
-  packing ([`../g6-pixel11/`](../g6-pixel11/)). Sub-byte programs from the on-device compiler did not run (section 4).
+  packing ([`../g6-pixel11/`](../g6-pixel11/)). Sub-byte programs from the on-device compiler run only when it is switched to its `V_2_0` stack (section 4).
 
 ## 9. Checklist for bringing up a new generation
 
