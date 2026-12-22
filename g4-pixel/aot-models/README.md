@@ -13,11 +13,12 @@ ternary**, AOT-compiled to DGC0 and dispatched via `VII_COMMAND`. NNAPI can't ev
 below int8 (it's an API-level operand-type limit); this path compiles sub-byte **straight to
 silicon**, no int8 ceiling.
 
-> **Honest scope:** this folder and the collection below are about the **compile + dispatch
-> capability** — getting sub-byte graphs onto the NPU and running. Output *quality* at aggressive
-> sub-byte quant (e.g. a 4B model at 2 bits/param) is a separate, ongoing problem; some of these
-> artifacts compile and dispatch cleanly but don't yet generate coherent text. We keep the "it
-> compiles and runs on the NPU" claim strictly separate from the "it's a good model" claim.
+> **Scope:** this folder and the collection below are about the **compile + dispatch capability** — getting sub-byte graphs
+> onto the NPU and running. Output quality is a separate claim, per model: int4 is coherent on the G4 NPU (Gemma3-1B int4 +
+> Hadamard, verified; see [`../README_DEMO.md`](../README_DEMO.md)); int2 / ternary is not coherent yet. The int2 Bonsai DGC0s
+> and the Gemma3 layer-island DGC0s (built from a wrong export) were removed from the contributor's Hugging Face repo on
+> 2026-12-21 as misleading; a whole Gemma3-1B compiled on the phone from a correct export has since run coherently with every
+> graph node of prefill and decode on the NPU, on the Tensor G6 (see [`../PORTING_TENSOR_GENS.md`](../PORTING_TENSOR_GENS.md)).
 
 ## The collection — toy models of every op × quant
 
@@ -30,7 +31,7 @@ micro-architectural map** (op-coverage, fusion patterns, tiling/alignment rules,
 Compiled G4 DGC0 artifacts are not hosted in this repo.
 
 > **Third-party, unverified:** the contributor has published DGC0 artifacts at
-> https://huggingface.co/xThr45hx/G4_DGCO. They are not hosted, built or checked by the
+> https://huggingface.co/xThr45hx/G4_DGCO (since 2026-12-21: EmbeddingGemma-300M and the toy-op set only). They are not hosted, built or checked by the
 > maintainer of this repo, and the source models and device build that produced them are not
 > documented here. Treat them as untrusted binaries; prefer compiling your own with the steps
 > below.
