@@ -23,7 +23,7 @@ produce coherent output or beat the CPU. For LLMs, the CPU is still the place to
 
 But the access tooling itself works, and the NPU **is** a strong accelerator for the workloads it
 was built for (vision / CNN models, where the weights fit on-chip). It didn't serve my project, but
-others doing on-device vision or NPU research might find it useful — so I'm releasing it under MIT.
+others doing on-device vision or NPU research might find it useful — so I'm releasing it under MITNC-1.0.
 
 ## What's here
 
@@ -63,4 +63,4 @@ hardware, for research and learning.
 
 ## License
 
-[MIT](LICENSE). Shared as-is, no warranty, in case it helps someone.
+[MITNC-1.0](LICENSE). Shared as-is, no warranty, in case it helps someone.
